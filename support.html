@@ -148,9 +148,7 @@
     <article class="card support-form-card">
       <span class="card-kicker">Bug Report &amp; Help Form</span>
       <h3 id="form-heading">Submit a report</h3>
-      <p id="form-subtitle">Opened from SnapPick? Your anonymous Support Ref ID and app version are attached automatically for faster debugging.</p>
-
-      <div id="device-meta" class="support-meta-strip" hidden></div>
+      <p id="form-subtitle">Send us details about what happened and we will look into it as soon as possible.</p>
 
       <form id="support-form">
         <div class="support-field">
@@ -188,7 +186,6 @@
           </div>
           <button id="copy-ticket-btn" class="btn btn-secondary" type="button">Copy ID</button>
         </div>
-        <p id="success-ref-note" style="font-size: 0.85rem; opacity: 0.78;" hidden></p>
         <div class="btn-row">
           <button id="send-another-btn" class="btn btn-secondary" type="button">Send another report</button>
         </div>
@@ -236,16 +233,6 @@
       const appBuild = (params.get('build') || '').trim().slice(0, 40);
       const osVersion = (params.get('os') || '').trim().slice(0, 120);
 
-      const metaStrip = document.getElementById('device-meta');
-      const parts = [];
-      if (supportRef) parts.push(`<span>Ref: <strong>${escapeHtml(supportRef)}</strong></span>`);
-      if (appVersion) parts.push(`<span>App: <strong>v${escapeHtml(appVersion)}${appBuild ? ` (${escapeHtml(appBuild)})` : ''}</strong></span>`);
-      if (osVersion) parts.push(`<span>OS: <strong>${escapeHtml(osVersion)}</strong></span>`);
-      if (parts.length > 0) {
-        metaStrip.innerHTML = parts.join('');
-        metaStrip.hidden = false;
-      }
-
       let selectedTopic = 'Bug Report';
       const pillButtons = document.querySelectorAll('.topic-pill');
       pillButtons.forEach((btn) => {
@@ -262,19 +249,10 @@
       const submitBtn = document.getElementById('support-submit');
       const successBox = document.getElementById('support-success');
       const ticketDisplay = document.getElementById('ticket-id-display');
-      const successRefNote = document.getElementById('success-ref-note');
       const copyBtn = document.getElementById('copy-ticket-btn');
       const sendAnotherBtn = document.getElementById('send-another-btn');
       const formHeading = document.getElementById('form-heading');
       const formSubtitle = document.getElementById('form-subtitle');
-
-      function escapeHtml(value) {
-        return value
-          .replace(/&/g, '&amp;')
-          .replace(/</g, '&lt;')
-          .replace(/>/g, '&gt;')
-          .replace(/"/g, '&quot;');
-      }
 
       function generateTicketId() {
         const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
@@ -334,10 +312,6 @@
           ticketDisplay.textContent = ticketId;
           formHeading.textContent = 'Report received';
           formSubtitle.textContent = 'Your report has been saved securely. Keep this Ticket ID for reference if you follow up.';
-          if (supportRef) {
-            successRefNote.textContent = `Linked Support Ref: ${supportRef}`;
-            successRefNote.hidden = false;
-          }
           form.hidden = true;
           successBox.hidden = false;
           messageInput.value = '';
@@ -360,7 +334,7 @@
 
       sendAnotherBtn.addEventListener('click', () => {
         formHeading.textContent = 'Submit a report';
-        formSubtitle.textContent = 'Opened from SnapPick? Your anonymous Support Ref ID and app version are attached automatically for faster debugging.';
+        formSubtitle.textContent = 'Send us details about what happened and we will look into it as soon as possible.';
         successBox.hidden = true;
         form.hidden = false;
       });
