@@ -8,6 +8,112 @@
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="assets/styles.css">
   <script type="module" src="assets/main.js"></script>
+  <style>
+    .support-form-card {
+      margin-bottom: 1.5rem;
+    }
+    .support-meta-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem 1.25rem;
+      padding: 0.75rem 1rem;
+      margin: 0.75rem 0 1.25rem;
+      border-radius: 10px;
+      border: 1px solid rgba(148, 163, 184, 0.22);
+      background: rgba(15, 23, 42, 0.45);
+      font-size: 0.85rem;
+      color: #94a3b8;
+    }
+    .support-meta-strip strong {
+      color: #f1f5f9;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-weight: 600;
+    }
+    .support-field {
+      margin-bottom: 1rem;
+    }
+    .support-field label {
+      display: block;
+      font-size: 0.85rem;
+      font-weight: 600;
+      margin-bottom: 0.4rem;
+    }
+    .support-field .optional-tag {
+      font-weight: 400;
+      opacity: 0.65;
+    }
+    .support-input,
+    .support-textarea {
+      width: 100%;
+      box-sizing: border-box;
+      border-radius: 10px;
+      border: 1px solid rgba(148, 163, 184, 0.28);
+      background: rgba(15, 23, 42, 0.65);
+      color: inherit;
+      padding: 0.65rem 0.85rem;
+      font: inherit;
+      font-size: 0.95rem;
+    }
+    .support-textarea {
+      min-height: 120px;
+      resize: vertical;
+      line-height: 1.5;
+    }
+    .support-input:focus,
+    .support-textarea:focus {
+      outline: 2px solid rgba(59, 130, 246, 0.55);
+      border-color: #3b82f6;
+    }
+    .topic-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+    .topic-pill {
+      padding: 0.42rem 0.8rem;
+      border-radius: 8px;
+      border: 1px solid rgba(148, 163, 184, 0.25);
+      background: transparent;
+      color: inherit;
+      opacity: 0.78;
+      font: inherit;
+      font-size: 0.85rem;
+      font-weight: 500;
+      cursor: pointer;
+    }
+    .topic-pill.is-active {
+      opacity: 1;
+      border-color: #3b82f6;
+      background: rgba(59, 130, 246, 0.16);
+      color: #93c5fd;
+    }
+    .support-error {
+      margin-bottom: 0.9rem;
+      padding: 0.65rem 0.85rem;
+      border-radius: 8px;
+      border: 1px solid rgba(239, 68, 68, 0.4);
+      background: rgba(239, 68, 68, 0.12);
+      color: #fca5a5;
+      font-size: 0.88rem;
+    }
+    .ticket-box {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      padding: 1rem;
+      border-radius: 10px;
+      border: 1px solid rgba(59, 130, 246, 0.35);
+      background: rgba(15, 23, 42, 0.65);
+      margin: 1rem 0;
+    }
+    .ticket-code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: #60a5fa;
+    }
+  </style>
 </head>
 <body>
   <header class="site-header">
@@ -36,14 +142,64 @@
     <div class="section-header">
       <span class="eyebrow">Support</span>
       <h1>How can we help?</h1>
-      <p>Reach out directly for technical help, macOS app issues, or subscription billing questions.</p>
+      <p>Report a bug, share feedback, or reach out directly for macOS app and billing help.</p>
     </div>
+
+    <article class="card support-form-card">
+      <span class="card-kicker">Bug Report &amp; Help Form</span>
+      <h3 id="form-heading">Submit a report</h3>
+      <p id="form-subtitle">Opened from SnapPick? Your anonymous Support Ref ID and app version are attached automatically for faster debugging.</p>
+
+      <div id="device-meta" class="support-meta-strip" hidden></div>
+
+      <form id="support-form">
+        <div class="support-field">
+          <label>Topic</label>
+          <div class="topic-pills" id="topic-pills">
+            <button type="button" class="topic-pill is-active" data-topic="Bug Report">Bug Report</button>
+            <button type="button" class="topic-pill" data-topic="Feature Request">Feature Request</button>
+            <button type="button" class="topic-pill" data-topic="Billing / Account">Billing / Account</button>
+            <button type="button" class="topic-pill" data-topic="Other">Other</button>
+          </div>
+        </div>
+
+        <div class="support-field">
+          <label for="support-email">Email for reply <span class="optional-tag">(optional)</span></label>
+          <input id="support-email" class="support-input" type="email" maxlength="160" placeholder="you@studio.com">
+        </div>
+
+        <div class="support-field">
+          <label for="support-message">What happened?</label>
+          <textarea id="support-message" class="support-textarea" maxlength="4000" required placeholder="Steps to reproduce, what you expected, and what happened instead..."></textarea>
+        </div>
+
+        <div id="support-error" class="support-error" hidden></div>
+
+        <div class="btn-row">
+          <button id="support-submit" class="btn btn-primary" type="submit">Submit Report</button>
+        </div>
+      </form>
+
+      <div id="support-success" hidden>
+        <div class="ticket-box">
+          <div>
+            <div style="font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.06em; opacity: 0.7;">Ticket ID</div>
+            <div id="ticket-id-display" class="ticket-code"></div>
+          </div>
+          <button id="copy-ticket-btn" class="btn btn-secondary" type="button">Copy ID</button>
+        </div>
+        <p id="success-ref-note" style="font-size: 0.85rem; opacity: 0.78;" hidden></p>
+        <div class="btn-row">
+          <button id="send-another-btn" class="btn btn-secondary" type="button">Send another report</button>
+        </div>
+      </div>
+    </article>
 
     <div class="grid-2">
       <article class="card">
         <span class="card-kicker">Direct Email</span>
         <h3>Contact Support</h3>
-        <p>Email us with your macOS version, SnapPick app version, and a brief description of the issue.</p>
+        <p>Email us with your Ticket ID, macOS version, SnapPick app version, and a brief description of the issue.</p>
         <div class="btn-row">
           <a class="btn btn-primary" href="mailto:callmesir5498@proton.me">callmesir5498@proton.me</a>
         </div>
@@ -71,5 +227,144 @@
       </nav>
     </div>
   </footer>
+
+  <script>
+    (() => {
+      const params = new URLSearchParams(window.location.search);
+      const supportRef = (params.get('ref') || '').trim().slice(0, 40);
+      const appVersion = (params.get('appVersion') || '').trim().slice(0, 40);
+      const appBuild = (params.get('build') || '').trim().slice(0, 40);
+      const osVersion = (params.get('os') || '').trim().slice(0, 120);
+
+      const metaStrip = document.getElementById('device-meta');
+      const parts = [];
+      if (supportRef) parts.push(`<span>Ref: <strong>${escapeHtml(supportRef)}</strong></span>`);
+      if (appVersion) parts.push(`<span>App: <strong>v${escapeHtml(appVersion)}${appBuild ? ` (${escapeHtml(appBuild)})` : ''}</strong></span>`);
+      if (osVersion) parts.push(`<span>OS: <strong>${escapeHtml(osVersion)}</strong></span>`);
+      if (parts.length > 0) {
+        metaStrip.innerHTML = parts.join('');
+        metaStrip.hidden = false;
+      }
+
+      let selectedTopic = 'Bug Report';
+      const pillButtons = document.querySelectorAll('.topic-pill');
+      pillButtons.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          selectedTopic = btn.dataset.topic || 'Bug Report';
+          pillButtons.forEach((b) => b.classList.toggle('is-active', b === btn));
+        });
+      });
+
+      const form = document.getElementById('support-form');
+      const emailInput = document.getElementById('support-email');
+      const messageInput = document.getElementById('support-message');
+      const errorBox = document.getElementById('support-error');
+      const submitBtn = document.getElementById('support-submit');
+      const successBox = document.getElementById('support-success');
+      const ticketDisplay = document.getElementById('ticket-id-display');
+      const successRefNote = document.getElementById('success-ref-note');
+      const copyBtn = document.getElementById('copy-ticket-btn');
+      const sendAnotherBtn = document.getElementById('send-another-btn');
+      const formHeading = document.getElementById('form-heading');
+      const formSubtitle = document.getElementById('form-subtitle');
+
+      function escapeHtml(value) {
+        return value
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      function generateTicketId() {
+        const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+        const pick = (n) => {
+          const arr = new Uint8Array(n);
+          if (window.crypto?.getRandomValues) {
+            window.crypto.getRandomValues(arr);
+          } else {
+            for (let i = 0; i < n; i += 1) arr[i] = Math.floor(Math.random() * 256);
+          }
+          return Array.from(arr, (b) => chars[b % chars.length]).join('');
+        };
+        return `SP-${pick(4)}-${pick(4)}`;
+      }
+
+      form.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        errorBox.hidden = true;
+
+        const message = messageInput.value.trim();
+        const email = emailInput.value.trim();
+        if (message.length < 8) {
+          errorBox.textContent = 'Please describe the issue in at least a few words.';
+          errorBox.hidden = false;
+          return;
+        }
+
+        const ticketId = generateTicketId();
+        submitBtn.disabled = true;
+        submitBtn.textContent = 'Sending report...';
+
+        try {
+          const url = `https://firestore.googleapis.com/v1/projects/snappick-ad29f/databases/(default)/documents/support_tickets?documentId=${encodeURIComponent(ticketId)}`;
+          const res = await fetch(url, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              fields: {
+                ticket_id: { stringValue: ticketId },
+                support_ref: { stringValue: supportRef },
+                category: { stringValue: selectedTopic },
+                email: { stringValue: email },
+                message: { stringValue: message },
+                app_version: { stringValue: appVersion },
+                app_build: { stringValue: appBuild },
+                os_version: { stringValue: osVersion },
+                user_agent: { stringValue: (navigator.userAgent || '').slice(0, 300) },
+                created_at: { timestampValue: new Date().toISOString() }
+              }
+            })
+          });
+
+          if (!res.ok) {
+            throw new Error(`HTTP ${res.status}`);
+          }
+
+          ticketDisplay.textContent = ticketId;
+          formHeading.textContent = 'Report received';
+          formSubtitle.textContent = 'Your report has been saved securely. Keep this Ticket ID for reference if you follow up.';
+          if (supportRef) {
+            successRefNote.textContent = `Linked Support Ref: ${supportRef}`;
+            successRefNote.hidden = false;
+          }
+          form.hidden = true;
+          successBox.hidden = false;
+          messageInput.value = '';
+        } catch (err) {
+          errorBox.textContent = "Couldn't send your report right now. Please check your connection or email support below.";
+          errorBox.hidden = false;
+        } finally {
+          submitBtn.disabled = false;
+          submitBtn.textContent = 'Submit Report';
+        }
+      });
+
+      copyBtn.addEventListener('click', () => {
+        const text = ticketDisplay.textContent || '';
+        navigator.clipboard?.writeText(text).then(() => {
+          copyBtn.textContent = 'Copied';
+          setTimeout(() => { copyBtn.textContent = 'Copy ID'; }, 1800);
+        }).catch(() => {});
+      });
+
+      sendAnotherBtn.addEventListener('click', () => {
+        formHeading.textContent = 'Submit a report';
+        formSubtitle.textContent = 'Opened from SnapPick? Your anonymous Support Ref ID and app version are attached automatically for faster debugging.';
+        successBox.hidden = true;
+        form.hidden = false;
+      });
+    })();
+  </script>
 </body>
 </html>
